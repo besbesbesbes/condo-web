@@ -9,6 +9,13 @@ export const getTransApi = async (token, body) =>
     },
   });
 
+export const searchTransApi = async (token, body) =>
+  await axios.post(`${baseUrl}/trans/search-tran`, body, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
 export const editTranApi = async (token, body) =>
   await axios.post(`${baseUrl}/trans/edit-tran`, body, {
     headers: {

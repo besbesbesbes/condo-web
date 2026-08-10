@@ -697,6 +697,65 @@ export function WorkoutIcon(props) {
   );
 }
 
+export function DoubleForwardIcon(props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M13 6l6 6-6 6M6 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function DoubleBackIcon(props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M11 6l-6 6 6 6m7-12l-6 6 6 6"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function GearIcon(props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <g
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9.652 4.566A2 2 0 0111.604 3h.792a2 2 0 011.952 1.566l.203.913a6.992 6.992 0 011.819 1.052l.894-.281a2 2 0 012.332.907l.396.686a2 2 0 01-.38 2.473l-.69.634a7.063 7.063 0 010 2.1l.69.633a2 2 0 01.38 2.474l-.396.686a2 2 0 01-2.332.907l-.894-.281a6.993 6.993 0 01-1.819 1.052l-.203.913A2 2 0 0112.396 21h-.792a2 2 0 01-1.952-1.566l-.203-.913a6.991 6.991 0 01-1.819-1.052l-.894.281a2 2 0 01-2.332-.907l-.396-.686a2 2 0 01.38-2.473l.69-.634a7.058 7.058 0 010-2.1l-.69-.633a2 2 0 01-.38-2.474l.396-.686a2 2 0 012.332-.907l.894.281A6.992 6.992 0 019.45 5.48l.202-.913z" />
+        <path d="M13 12a1 1 0 11-2 0 1 1 0 012 0z" />
+      </g>
+    </svg>
+  );
+}
+
 export const icons = {
   TransIcon,
   NewIcon,
@@ -736,4 +795,7 @@ export const icons = {
   PendingBuddyIcon,
   ConnectedIcon,
   WorkoutIcon,
+  DoubleForwardIcon,
+  DoubleBackIcon,
+  GearIcon,
 };
