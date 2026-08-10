@@ -112,5 +112,8 @@
   "userInstallmentPlan": "ใช้การผ่อนชำระ",
   "currentPassword": "รหัสผ่านปัจจุบัน",
   "newPassword": "รหัสผ่านใหม่",
-  "confirm": "ยืนยัน"
+  "confirm": "ยืนยัน",
+  "run": "วิ่ง",
+  "workout": "ออกกำลัง",
+  "to": "ถึง"
 }

@@ -23,7 +23,7 @@ function MenuBox({ icon: Icon, txt, label }) {
 
   return (
     <div
-      className={`flex justify-center bg-surface items-center mx-[10px] mt-[8px] my-[12px] cursor-pointer  ${
+      className={`flex justify-center bg-surface items-center mt-[8px] my-[12px] cursor-pointer  ${
         txt === curMenu ? "bg-primary convex" : ""
       }`}
       onClick={(e) => {
@@ -53,6 +53,7 @@ function Footer() {
       <MenuBox txt="report" label={t("report")} icon={icons.ReportIcon} />
       <MenuBox txt="calendar" label={t("calendar")} icon={icons.CalendarIcon} />
       <MenuBox txt="memo" label={t("memo")} icon={icons.MemoIcon} />
+      {/* <MenuBox txt="workout" label={t("workout")} icon={icons.WorkoutIcon} /> */}
     </div>
   );
 }

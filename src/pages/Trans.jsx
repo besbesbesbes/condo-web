@@ -59,16 +59,50 @@ function Trans() {
   const monthIndex = currentDate.getMonth(); // 0-11
   const month = monthIndex + 1; // 1-12
   const years = Array.from({ length: 11 }, (_, i) => 2022 + i);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [typeList, setTypeList] = useState([]);
+  const [paidUsers, setPaidUsers] = useState([]);
 
   const getTrans = useCallback(async () => {
     setIsLoad(true);
+
     try {
       const result = await getTransApi(token, { yearInput });
-      console.log(result.data);
-      setTransRaw(result.data.trans);
+      console.log(result.data.trans);
+      const trans = result.data.trans;
+
+      setTransRaw(trans);
+
+      const types = [
+        ...new Map(
+          trans.map((el) => [
+            el.expenseTypeId,
+            {
+              expenseTypeId: el.expenseTypeId,
+              expenseName: el.expenseType?.expenseName,
+            },
+          ]),
+        ).values(),
+      ];
+      const users = [
+        ...new Map(
+          trans.map((el) => [
+            el.paidUserId,
+            {
+              paidUserId: el.paidUserId,
+              userName: el.paidUser?.userName,
+            },
+          ]),
+        ).values(),
+      ];
+
+      setTypeList(types);
+      setPaidUsers(users);
     } catch (err) {
       console.log(err?.response?.data?.msg || err.message);
-      if (err?.response?.data?.msg || err.message == "invalid signature") {
+
+      if (err?.response?.data?.msg || err.message === "invalid signature") {
         setUser(null);
         setToken("");
         navigate(0);
@@ -203,7 +237,28 @@ function Trans() {
                 </AnimatedSection>
               )}
             </AnimatedSection>
-            {/* filter */}
+            {/* date from to */}
+            <AnimatedSection
+              className="w-10/11 h-[40px] flex items-center justify-between gap-2"
+              index={2}
+            >
+              <input
+                className="input-field w-4/10 convex px-2 h-[30px] bg-surface pl-4"
+                type="date"
+                value={fromDate}
+                name="fromDate"
+                onChange={(e) => setFromDate(e.target.value)}
+              />
+              <div>{t("to")}</div>
+              <input
+                className="input-field w-4/10 convex px-2 h-[30px] bg-surface pl-4"
+                type="date"
+                value={toDate}
+                name="toDate"
+                onChange={(e) => setToDate(e.target.value)}
+              />
+            </AnimatedSection>
+            {/* filter date */}
             <AnimatedSection
               className="w-10/11 h-[40px] flex items-center justify-between gap-2"
               index={1}
@@ -248,6 +303,44 @@ function Trans() {
                 {t("today")}
               </button>
             </AnimatedSection>
+            {/* type list */}
+            <AnimatedSection
+              className="w-10/11 h-[40px] flex items-center justify-between gap-1"
+              index={2}
+            >
+              {"<"}
+              <div className="w-full overflow-x-auto flex gap-2 items-center py-1 ">
+                {typeList.map((el, idx) => (
+                  <AnimatedSection
+                    key={el.expenseTypeId}
+                    index={1}
+                    delay={idx > 5 ? 0 : idx * 32}
+                    className="flex-none convex px-2 py-1 bg-surface"
+                  >
+                    {el.expenseName}
+                  </AnimatedSection>
+                ))}
+              </div>
+              {">"}
+            </AnimatedSection>
+            {/* paid by filter */}
+            {/* {paidUsers.length > 1 && (
+              <AnimatedSection
+                className="w-10/11 h-[40px] flex items-center gap-1"
+                index={3}
+              >
+                {paidUsers.map((el, idx) => (
+                  <AnimatedSection
+                    key={el.paidUserId}
+                    index={1}
+                    delay={idx * 32}
+                    className="flex-none convex px-2 py-1 bg-surface"
+                  >
+                    {el.userName}
+                  </AnimatedSection>
+                ))}
+              </AnimatedSection>
+            )} */}
             {/* Trans list */}
             <AnimatedSection className="w-11/12  flex flex-col gap-2 mb-2">
               {hasTrans

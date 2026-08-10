@@ -15,6 +15,7 @@ import Chat from "../pages/Chat";
 import Calendar from "../pages/Calendar";
 import Memo from "../pages/Memo";
 import TestAnimation from "../pages/TestAnimation";
+import Workout from "../pages/Workout";
 
 const GuestRoot = () => (
   <>
@@ -53,7 +54,8 @@ const userRouter = createBrowserRouter([
       { path: "calendar", element: <Calendar /> },
       { path: "memo", element: <Memo /> },
       { path: "setting", element: <Setting /> },
-      { path: "test-animation", element: <TestAnimation /> },
+      // { path: "test-animation", element: <TestAnimation /> },
+      { path: "workout", element: <Workout /> },
       { path: "*", element: <Navigate to="/trans" /> },
     ],
   },

@@ -678,6 +678,25 @@ export function BuddyIcon(props) {
   );
 }
 
+export function WorkoutIcon(props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M14 22v-5.039a2 2 0 00-.75-1.561L11.5 14m0 0L13 7.5M11.5 14L10 13m3-5.5L11 7m2 .5l2.043 3.268a2 2 0 001.303.901L18 12m-8 1l1-6m-1 6l-.6 3.3a2 2 0 01-2.542 1.557L4 17m7-10L8.106 8.447A2 2 0 007 10.237V12m7.5-8.5a1 1 0 11-2 0 1 1 0 012 0z"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export const icons = {
   TransIcon,
   NewIcon,
@@ -716,4 +735,5 @@ export const icons = {
   RegisterIcon,
   PendingBuddyIcon,
   ConnectedIcon,
+  WorkoutIcon,
 };

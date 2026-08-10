@@ -363,10 +363,10 @@ function Memo() {
       {/* to top */}
       {showToTop && (
         <AnimatedSection
-          className="w-[30px] h-[30px] fixed bottom-18 right-4 my-2 bg-primary convex text-text-reverse flex justify-center items-center"
+          className="w-[44px] h-[44px] fixed bottom-18 right-4 my-2 bg-primary convex-full text-text-reverse flex justify-center items-center"
           onClick={hdlScrollToTop}
         >
-          <ToTopIcon className="w-[20px] h-[20px]" />
+          <ToTopIcon className="w-[32px] h-[32px]" />
         </AnimatedSection>
       )}
 

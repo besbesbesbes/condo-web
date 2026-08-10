@@ -112,5 +112,8 @@
   "userInstallmentPlan": "Use Installment Plan",
   "currentPassword": "Current Password",
   "newPassword": "New Password",
-  "confirm": "Confirm"
+  "confirm": "Confirm",
+  "run": "Run",
+  "workout": "Workout",
+  "to": "To"
 }

@@ -11,6 +11,7 @@ import {
   ReportIcon,
   SettingIcon,
   TransIcon,
+  WorkoutIcon,
 } from "../icons/menuIcon";
 import { useNavigate } from "react-router-dom";
 
@@ -20,6 +21,7 @@ const menuIcons = {
   report: ReportIcon,
   calendar: CalendarIcon,
   memo: MemoIcon,
+  workout: WorkoutIcon,
 };
 
 function Header() {
