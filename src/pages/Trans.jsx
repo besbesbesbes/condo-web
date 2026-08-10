@@ -210,32 +210,6 @@ function Trans() {
                   <SearchIcon className="w-[20px] h-[20px] flex-none" />
                 )}
               </AnimatedSection>
-              {/* sort */}
-              {sort === "new" ? (
-                <AnimatedSection index={2}>
-                  <button
-                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex btn-primary text-text-reverse gap-1"
-                    onClick={() =>
-                      setSort((prev) => (prev === "new" ? "old" : "new"))
-                    }
-                  >
-                    <SortNewIcon className="w-[20px] h-[20px]" />
-                    <p>{t("new")}</p>
-                  </button>{" "}
-                </AnimatedSection>
-              ) : (
-                <AnimatedSection index={2}>
-                  <button
-                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex btn-primary text-text-reverse gap-1"
-                    onClick={() =>
-                      setSort((prev) => (prev === "new" ? "old" : "new"))
-                    }
-                  >
-                    <SortOldIcon className="w-[20px] h-[20px]" />
-                    <p>{t("old")}</p>
-                  </button>
-                </AnimatedSection>
-              )}
             </AnimatedSection>
             {/* date from to */}
             <AnimatedSection
@@ -323,24 +297,53 @@ function Trans() {
               </div>
               {">"}
             </AnimatedSection>
-            {/* paid by filter */}
-            {/* {paidUsers.length > 1 && (
-              <AnimatedSection
-                className="w-10/11 h-[40px] flex items-center gap-1"
-                index={3}
-              >
-                {paidUsers.map((el, idx) => (
-                  <AnimatedSection
-                    key={el.paidUserId}
-                    index={1}
-                    delay={idx * 32}
-                    className="flex-none convex px-2 py-1 bg-surface"
+            {/* paid filter and sort area */}
+            <div className="w-10/11 h-[40px] flex items-center gap-2">
+              {/* paid by filter */}
+              {paidUsers.length > 1 && (
+                <AnimatedSection
+                  className="w-10/11 h-[40px] flex items-center gap-1"
+                  index={3}
+                >
+                  {paidUsers.map((el, idx) => (
+                    <AnimatedSection
+                      key={el.paidUserId}
+                      index={1}
+                      delay={idx * 32}
+                      className="flex-none convex px-2 py-1 bg-surface"
+                    >
+                      {el.userName}
+                    </AnimatedSection>
+                  ))}
+                </AnimatedSection>
+              )}
+              {/* sort */}
+              {sort === "new" ? (
+                <AnimatedSection index={2}>
+                  <button
+                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex btn-primary text-text-reverse gap-1"
+                    onClick={() =>
+                      setSort((prev) => (prev === "new" ? "old" : "new"))
+                    }
                   >
-                    {el.userName}
-                  </AnimatedSection>
-                ))}
-              </AnimatedSection>
-            )} */}
+                    <SortNewIcon className="w-[20px] h-[20px]" />
+                    <p>{t("new")}</p>
+                  </button>{" "}
+                </AnimatedSection>
+              ) : (
+                <AnimatedSection index={2}>
+                  <button
+                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex btn-primary text-text-reverse gap-1"
+                    onClick={() =>
+                      setSort((prev) => (prev === "new" ? "old" : "new"))
+                    }
+                  >
+                    <SortOldIcon className="w-[20px] h-[20px]" />
+                    <p>{t("old")}</p>
+                  </button>
+                </AnimatedSection>
+              )}
+            </div>
             {/* Trans list */}
             <AnimatedSection className="w-11/12  flex flex-col gap-2 mb-2">
               {hasTrans
