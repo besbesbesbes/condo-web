@@ -8,7 +8,7 @@ import React, {
 import Footer from "../components/Footer";
 import useMainStore from "../stores/main-store";
 import useUserStore from "../stores/user-store";
-import { getTransApi, searchTransApi } from "../apis/trans-api";
+import { getTransApi } from "../apis/trans-api";
 import { NumericFormat } from "react-number-format";
 import TransDetail from "./TransDetail";
 import {
@@ -105,7 +105,6 @@ function Trans() {
   const [showCustomDate, setShowCustomDate] = useState(false);
   const lastRequestKeyRef = useRef(null);
   const initialLoadReadyRef = useRef(false);
-  const selectAllFiltersRef = useRef(false);
   const typeListScrollRef = useRef(null);
   const typeListContentRef = useRef(null);
   const [typeScrollState, setTypeScrollState] = useState({
@@ -132,7 +131,6 @@ function Trans() {
       yearInput: yearInput || currentYear,
       fromDate: fromDate || "",
       toDate: toDate || "",
-      searchText: debouncedSearchText || "",
       expenseTypeIds: selectedTypeIds,
       paidUserIds: selectedPaidUserIds,
       sort,
@@ -143,7 +141,6 @@ function Trans() {
       currentYear,
       fromDate,
       toDate,
-      debouncedSearchText,
       selectedTypeIds,
       selectedPaidUserIds,
       sort,
@@ -191,72 +188,6 @@ function Trans() {
 
         setTypeList(types);
         setPaidUsers(users);
-
-        if (selectAllFiltersRef.current) {
-          setSelectedTypeIds(types.map((type) => type.expenseTypeId));
-          setSelectedPaidUserIds(users.map((user) => user.paidUserId));
-          selectAllFiltersRef.current = false;
-        }
-      } catch (err) {
-        console.log(err?.response?.data?.msg || err.message);
-        if (err?.response?.data?.msg || err.message === "invalid signature") {
-          setUser(null);
-          setToken("");
-          navigate(0);
-        }
-      } finally {
-        setIsLoad(false);
-      }
-    },
-    [token, setIsLoad, user.userId, setUser, setToken, navigate],
-  );
-
-  const fetchSearch = useCallback(
-    async (search = "") => {
-      setIsLoad(true);
-      try {
-        const result = await searchTransApi(token, { searchText: search });
-        const loadedTrans = result.data.trans || [];
-        setTransRaw(loadedTrans);
-
-        const types = [
-          ...new Map(
-            loadedTrans.map((el) => [
-              el.expenseTypeId,
-              {
-                expenseTypeId: el.expenseTypeId,
-                expenseName: el.expenseType?.expenseName,
-              },
-            ]),
-          ).values(),
-        ];
-
-        const users = [
-          ...new Map(
-            loadedTrans.map((el) => [
-              el.paidUserId,
-              {
-                paidUserId: el.paidUserId,
-                userName: el.paidUser?.userName,
-              },
-            ]),
-          ).values(),
-        ];
-
-        users.sort((a, b) => {
-          if (a.paidUserId === user.userId) return -1;
-          if (b.paidUserId === user.userId) return 1;
-          return 0;
-        });
-
-        setTypeList(types);
-        setPaidUsers(users);
-
-        if (selectAllFiltersRef.current) {
-          setSelectedTypeIds(types.map((type) => type.expenseTypeId));
-          setSelectedPaidUserIds(users.map((user) => user.paidUserId));
-          selectAllFiltersRef.current = false;
-        }
       } catch (err) {
         console.log(err?.response?.data?.msg || err.message);
         if (err?.response?.data?.msg || err.message === "invalid signature") {
@@ -272,7 +203,6 @@ function Trans() {
   );
 
   const resetFilterSelections = useCallback(() => {
-    selectAllFiltersRef.current = true;
     setSelectedTypeIds([]);
     setSelectedPaidUserIds([]);
     setTypeList([]);
@@ -339,31 +269,29 @@ function Trans() {
   useEffect(() => {
     if (!initialQueryApplied || !token || !initialLoadReadyRef.current) return;
 
-    const requestKey = debouncedSearchText
-      ? `search:${debouncedSearchText}`
-      : JSON.stringify({
-          yearInput: yearInput || currentYear,
-          fromDate: fromDate || "",
-          toDate: toDate || "",
-        });
+    const requestKey = JSON.stringify({
+      yearInput: yearInput || currentYear,
+      fromDate: fromDate || "",
+      toDate: toDate || "",
+      expenseTypeIds: selectedTypeIds,
+      paidUserIds: selectedPaidUserIds,
+      sort,
+    });
 
     if (lastRequestKeyRef.current === requestKey) return;
     lastRequestKeyRef.current = requestKey;
 
-    if (debouncedSearchText) {
-      fetchSearch(debouncedSearchText);
-    } else {
-      fetchTrans(buildRequestBody());
-    }
+    fetchTrans(buildRequestBody());
   }, [
     initialQueryApplied,
     token,
-    debouncedSearchText,
     yearInput,
     fromDate,
     toDate,
+    selectedTypeIds,
+    selectedPaidUserIds,
+    sort,
     currentYear,
-    fetchSearch,
     fetchTrans,
     buildRequestBody,
   ]);
@@ -376,25 +304,10 @@ function Trans() {
   }, [searchText]);
 
   useEffect(() => {
-    if (debouncedSearchText) {
-      setFromDate("");
-      setToDate("");
-      setYearInput("");
-      setMonthInput("");
-      selectAllFiltersRef.current = true;
-      setSelectedTypeIds([]);
-      setSelectedPaidUserIds([]);
-    } else if (
-      !searchText &&
-      !fromDate &&
-      !toDate &&
-      !yearInput &&
-      !monthInput
-    ) {
+    if (!searchText && !fromDate && !toDate && !yearInput && !monthInput) {
       applyDefaultFilterState();
     }
   }, [
-    debouncedSearchText,
     searchText,
     fromDate,
     toDate,
@@ -404,15 +317,10 @@ function Trans() {
   ]);
 
   useEffect(() => {
-    if (!selectAllFiltersRef.current) {
-      if (typeList.length && selectedTypeIds.length === 0) {
-        setSelectedTypeIds(typeList.map((type) => type.expenseTypeId));
-      }
-      if (paidUsers.length && selectedPaidUserIds.length === 0) {
-        setSelectedPaidUserIds(paidUsers.map((user) => user.paidUserId));
-      }
+    if (typeList.length && selectedTypeIds.length === typeList.length) {
+      setSelectedTypeIds([]);
     }
-  }, [typeList, paidUsers, selectedTypeIds.length, selectedPaidUserIds.length]);
+  }, [typeList, selectedTypeIds.length]);
 
   useEffect(() => {
     setCurMenu("trans");
@@ -441,11 +349,13 @@ function Trans() {
   };
 
   const toggleType = (typeId) => {
-    setSelectedTypeIds((prev) =>
-      prev.includes(typeId)
-        ? prev.filter((id) => id !== typeId)
-        : [...prev, typeId],
-    );
+    setSelectedTypeIds((prev) => {
+      if (prev.includes(typeId)) {
+        return prev.filter((id) => id !== typeId);
+      }
+      const next = [...prev, typeId];
+      return next.length === typeList.length ? [] : next;
+    });
   };
 
   const togglePaidUser = (paidUserId) => {
@@ -619,6 +529,15 @@ function Trans() {
     sort,
   ]);
 
+  const transSummary = useMemo(() => {
+    const count = Array.isArray(filteredTrans) ? filteredTrans.length : 0;
+    const total = (Array.isArray(filteredTrans) ? filteredTrans : []).reduce(
+      (s, el) => s + Number(el?.totalAmt || 0),
+      0,
+    );
+    return { count, total };
+  }, [filteredTrans]);
+
   useEffect(() => {
     setTrans(filteredTrans);
   }, [filteredTrans]);
@@ -660,6 +579,31 @@ function Trans() {
                   <SearchIcon className="w-[20px] h-[20px] flex-none" />
                 )}
               </AnimatedSection>
+              {sort === "new" ? (
+                <AnimatedSection index={3}>
+                  <button
+                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex gap-1"
+                    onClick={() =>
+                      setSort((prev) => (prev === "new" ? "old" : "new"))
+                    }
+                  >
+                    <SortNewIcon className="w-[20px] h-[20px]" />
+                    <p>{t("new")}</p>
+                  </button>
+                </AnimatedSection>
+              ) : (
+                <AnimatedSection index={2}>
+                  <button
+                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex  gap-1"
+                    onClick={() =>
+                      setSort((prev) => (prev === "new" ? "old" : "new"))
+                    }
+                  >
+                    <SortOldIcon className="w-[20px] h-[20px]" />
+                    <p>{t("old")}</p>
+                  </button>
+                </AnimatedSection>
+              )}
             </AnimatedSection>
             {showCustomDate && (
               <AnimatedSection
@@ -823,31 +767,21 @@ function Trans() {
               ) : (
                 <div />
               )}
-              {sort === "new" ? (
-                <AnimatedSection index={3}>
-                  <button
-                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex btn-primary text-text-reverse gap-1"
-                    onClick={() =>
-                      setSort((prev) => (prev === "new" ? "old" : "new"))
-                    }
-                  >
-                    <SortNewIcon className="w-[20px] h-[20px]" />
-                    <p>{t("new")}</p>
-                  </button>
-                </AnimatedSection>
-              ) : (
-                <AnimatedSection index={2}>
-                  <button
-                    className="flex-none h-[30px] w-[80px] flex justify-center items-center convex btn-primary text-text-reverse gap-1"
-                    onClick={() =>
-                      setSort((prev) => (prev === "new" ? "old" : "new"))
-                    }
-                  >
-                    <SortOldIcon className="w-[20px] h-[20px]" />
-                    <p>{t("old")}</p>
-                  </button>
-                </AnimatedSection>
-              )}
+              {/* count and total area */}
+              <AnimatedSection className="flex-none flex text-sm">
+                <p>{t("count")}:</p>&nbsp;
+                <span className="font-bold">{transSummary.count}</span>
+                &nbsp;
+                <p>{t("total")}:</p>&nbsp;
+                <NumericFormat
+                  className="font-bold"
+                  value={transSummary.total}
+                  displayType="text"
+                  thousandSeparator=","
+                  decimalScale={2}
+                  fixedDecimalScale={true}
+                />
+              </AnimatedSection>
             </div>
 
             <AnimatedSection className="w-11/12 flex flex-col gap-2 mb-2">
