@@ -134,6 +134,7 @@ function Trans() {
       expenseTypeIds: selectedTypeIds,
       paidUserIds: selectedPaidUserIds,
       sort,
+      searchText: debouncedSearchText,
       ...override,
     }),
     [
@@ -144,6 +145,7 @@ function Trans() {
       selectedTypeIds,
       selectedPaidUserIds,
       sort,
+      debouncedSearchText,
     ],
   );
 
@@ -226,18 +228,37 @@ function Trans() {
     const params = new URLSearchParams(location.search);
     const urlFromDate = params.get("fromDate");
     const urlToDate = params.get("toDate");
-    const urlExpenseTypeIds = parseQueryNumberList(
-      params.getAll("expenseTypeID"),
-    );
-    const urlPaidUserIds = parseQueryNumberList(params.getAll("paidUserId"));
+    const urlExpenseTypeIds = parseQueryNumberList([
+      ...params.getAll("expenseTypeID"),
+      ...params.getAll("expenseTypeId"),
+    ]);
+    const urlPaidUserIds = parseQueryNumberList([
+      ...params.getAll("paidUserId"),
+      ...params.getAll("paiduserid"),
+    ]);
     const urlSort = params.get("sort");
-    const urlSearch = params.get("searchText") || params.get("search") || "";
+    const urlSearch = params.get("search") || params.get("searchText") || "";
+    const hasUrlFilters = Boolean(
+      urlSearch ||
+      urlFromDate ||
+      urlToDate ||
+      urlExpenseTypeIds.length ||
+      urlPaidUserIds.length ||
+      urlSort === "old",
+    );
 
-    if (urlFromDate || urlToDate) {
-      setFromDate(urlFromDate || currentMonthDefaults.from);
-      setToDate(urlToDate || currentMonthDefaults.to);
-      setYearInput("");
-      setMonthInput("");
+    if (hasUrlFilters) {
+      if (urlFromDate || urlToDate) {
+        setFromDate(urlFromDate || currentMonthDefaults.from);
+        setToDate(urlToDate || currentMonthDefaults.to);
+        setYearInput("");
+        setMonthInput("");
+      } else {
+        setFromDate(currentMonthDefaults.from);
+        setToDate(currentMonthDefaults.to);
+        setYearInput(currentMonthDefaults.year);
+        setMonthInput(currentMonthDefaults.month);
+      }
     } else {
       setFromDate(currentMonthDefaults.from);
       setToDate(currentMonthDefaults.to);
@@ -248,13 +269,8 @@ function Trans() {
     setSort(urlSort === "old" ? "old" : "new");
     setSearchText(urlSearch);
     setDebouncedSearchText(urlSearch.trim());
-
-    if (urlExpenseTypeIds.length) {
-      setSelectedTypeIds(urlExpenseTypeIds);
-    }
-    if (urlPaidUserIds.length) {
-      setSelectedPaidUserIds(urlPaidUserIds);
-    }
+    setSelectedTypeIds(urlExpenseTypeIds);
+    setSelectedPaidUserIds(urlPaidUserIds);
 
     initialLoadReadyRef.current = true;
     setInitialQueryApplied(true);
@@ -304,15 +320,40 @@ function Trans() {
   }, [searchText]);
 
   useEffect(() => {
-    if (!searchText && !fromDate && !toDate && !yearInput && !monthInput) {
+    const params = new URLSearchParams(location.search);
+    const hasUrlFilters = Boolean(
+      params.get("search") ||
+      params.get("searchText") ||
+      params.get("fromDate") ||
+      params.get("toDate") ||
+      params.getAll("expenseTypeID").length ||
+      params.getAll("expenseTypeId").length ||
+      params.getAll("paidUserId").length ||
+      params.getAll("paiduserid").length ||
+      params.get("sort") === "old",
+    );
+
+    if (
+      !hasUrlFilters &&
+      !searchText &&
+      !fromDate &&
+      !toDate &&
+      !yearInput &&
+      !monthInput &&
+      !selectedTypeIds.length &&
+      !selectedPaidUserIds.length
+    ) {
       applyDefaultFilterState();
     }
   }, [
+    location.search,
     searchText,
     fromDate,
     toDate,
     yearInput,
     monthInput,
+    selectedTypeIds.length,
+    selectedPaidUserIds.length,
     applyDefaultFilterState,
   ]);
 
@@ -479,6 +520,18 @@ function Trans() {
 
   const filteredTrans = useMemo(() => {
     let items = Array.isArray(transRaw) ? [...transRaw] : [];
+
+    if (fromDate) {
+      items = items.filter(
+        (el) => new Date(el.recordDate) >= new Date(fromDate),
+      );
+    }
+    if (toDate) {
+      const inclusiveToDate = new Date(toDate);
+      inclusiveToDate.setDate(inclusiveToDate.getDate() + 1);
+      items = items.filter((el) => new Date(el.recordDate) < inclusiveToDate);
+    }
+
     if (debouncedSearchText) {
       const lower = debouncedSearchText.toLowerCase();
       items = items.filter((el) => {
@@ -493,17 +546,6 @@ function Trans() {
           tagsMatch
         );
       });
-    } else {
-      if (fromDate) {
-        items = items.filter(
-          (el) => new Date(el.recordDate) >= new Date(fromDate),
-        );
-      }
-      if (toDate) {
-        const inclusiveToDate = new Date(toDate);
-        inclusiveToDate.setDate(inclusiveToDate.getDate() + 1);
-        items = items.filter((el) => new Date(el.recordDate) < inclusiveToDate);
-      }
     }
 
     if (selectedTypeIds.length > 0) {
