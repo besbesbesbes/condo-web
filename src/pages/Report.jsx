@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Footer from "../components/Footer";
 import useMainStore from "../stores/main-store";
 import ModalPaidBy from "../components/ModalPaidBy";
@@ -35,6 +35,29 @@ const COLORS = [
   "#577590",
 ];
 
+function getMonthRange(year, month) {
+  const y = Number(year);
+  const m = Number(month);
+
+  if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) {
+    return null;
+  }
+
+  const monthString = String(m).padStart(2, "0");
+
+  const from = `${y}-${monthString}-01`;
+
+  const lastDay = new Date(y, m, 0).getDate();
+  const to = `${y}-${monthString}-${String(lastDay).padStart(2, "0")}`;
+
+  return {
+    from,
+    to,
+  };
+}
+
+const REPORT_DATE_KEY = "condo.report.date";
+
 function Report() {
   const { t } = useTranslation();
   const token = useUserStore((state) => state.token);
@@ -46,14 +69,41 @@ function Report() {
   const [report, setReport] = useState(null);
   const setIsLoad = useMainStore((state) => state.setIsLoad);
   const [activeFilters, setActiveFilters] = useState({
-    user: true,
-    buddy: true,
+    user: false,
+    buddy: false,
   });
-  const [input, setInput] = useState({
-    userName: user.userName,
-    userId: user.userId,
-    month: today.getMonth() + 1,
-    year: today.getFullYear(),
+  const [input, setInput] = useState(() => {
+    const saved =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem(REPORT_DATE_KEY)
+        : null;
+    const defaultState = {
+      userName: user?.userName,
+      userId: user?.userId,
+      month: today.getMonth() + 1,
+      year: today.getFullYear(),
+    };
+
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (
+          parsed &&
+          Number.isInteger(parsed.month) &&
+          Number.isInteger(parsed.year)
+        ) {
+          return {
+            ...defaultState,
+            month: parsed.month,
+            year: parsed.year,
+          };
+        }
+      } catch {
+        // Ignore invalid saved state
+      }
+    }
+
+    return defaultState;
   });
 
   const buddyUser = user?.buddyAsUser1?.[0]?.user2;
@@ -64,11 +114,19 @@ function Report() {
 
   const toggleFilter = (key) => {
     setActiveFilters((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      if (!next.user && !next.buddy) {
-        return { user: true, buddy: true };
+      if (!prev.user && !prev.buddy) {
+        return key === "user"
+          ? { user: true, buddy: false }
+          : { user: false, buddy: true };
       }
-      return next;
+
+      if (prev[key]) {
+        return { user: false, buddy: false };
+      }
+
+      return key === "user"
+        ? { user: true, buddy: false }
+        : { user: false, buddy: true };
     });
   };
 
@@ -81,7 +139,18 @@ function Report() {
     setInput((prv) => ({ ...prv, [e.target.name]: value }));
   };
 
-  const getReportInfo = async () => {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(
+      REPORT_DATE_KEY,
+      JSON.stringify({
+        month: input.month,
+        year: input.year,
+      }),
+    );
+  }, [input.month, input.year]);
+
+  const getReportInfo = useCallback(async () => {
     setIsLoad(true);
     try {
       const result = await getReportInfoApi(token, input);
@@ -93,7 +162,7 @@ function Report() {
     } finally {
       setIsLoad(false);
     }
-  };
+  }, [token, input, setIsLoad]);
 
   const summary = useMemo(() => {
     if (!report?.length || !users?.length) return null;
@@ -130,14 +199,14 @@ function Report() {
   const pieData = useMemo(() => {
     if (!sortedReport?.length) return [];
 
-    const bothActive = activeFilters.user && activeFilters.buddy;
+    const anySelected = activeFilters.user || activeFilters.buddy;
     const onlyUserActive = activeFilters.user && !activeFilters.buddy;
     const onlyBuddyActive = !activeFilters.user && activeFilters.buddy;
     const buddyId = buddyUser?.userId;
 
     return sortedReport.map((row) => ({
       name: row.expenseTypeName,
-      value: bothActive
+      value: !anySelected
         ? row.totalAmt
         : onlyUserActive
           ? (row.expense?.[user?.userId] ?? 0)
@@ -234,7 +303,7 @@ function Report() {
   useEffect(() => {
     setCurMenu("report");
     getReportInfo();
-  }, [input.userName, input.month, input.year]);
+  }, [setCurMenu, getReportInfo]);
 
   return (
     <div>
@@ -242,7 +311,6 @@ function Report() {
         {/* header */}
         <Header />
         {/*Report date */}
-        <div onClick={() => navigate("/trans?search=buffet")}>test</div>
         <AnimatedSection
           className="w-10/12 flex justify-center items-center gap-2 mt-4"
           index={0}
@@ -296,6 +364,19 @@ function Report() {
               </option>
             ))}
           </select>
+          <button
+            onClick={() => {
+              const now = new Date();
+              setInput((prev) => ({
+                ...prev,
+                month: now.getMonth() + 1,
+                year: now.getFullYear(),
+              }));
+            }}
+            className="w-[80px] h-[35px] convex rounded-full bg-surface"
+          >
+            {t("today")}
+          </button>
         </AnimatedSection>
         <AnimatedSection
           className="w-10/12 flex justify-center items-center gap-2 mt-2"
@@ -390,6 +471,13 @@ function Report() {
                   key={row.expenseTypeId}
                   className="grid grid-cols-9 gap-2 px-3 h-[42px] items-center concave bg-surface"
                   index={4 + rowIndex}
+                  onClick={() => {
+                    const range = getMonthRange(input.year, input.month);
+                    if (!range) return;
+                    navigate(
+                      `/trans?fromDate=${range.from}&toDate=${range.to}&expenseTypeID=${row.expenseTypeId}`,
+                    );
+                  }}
                 >
                   {/* Expense Type */}
                   <div className="col-span-3">{row.expenseTypeName}</div>
@@ -423,6 +511,11 @@ function Report() {
               <AnimatedSection
                 className="grid grid-cols-9 gap-2 px-3 h-[42px] items-center concave bg-surface font-bold"
                 index={4 + sortedReport.length}
+                onClick={() => {
+                  const range = getMonthRange(input.year, input.month);
+                  if (!range) return;
+                  navigate(`/trans?fromDate=${range.from}&toDate=${range.to}`);
+                }}
               >
                 <div className="col-span-3"></div>
 
@@ -479,6 +572,13 @@ function Report() {
                   key={u.userId}
                   className="grid grid-cols-9 gap-2 concave bg-surface px-3 h-[42px] items-center"
                   index={6 + sortedReport.length + userIndex}
+                  onClick={() => {
+                    const range = getMonthRange(input.year, input.month);
+                    if (!range) return;
+                    navigate(
+                      `/trans?fromDate=${range.from}&toDate=${range.to}&paidUserId=${u.userId}`,
+                    );
+                  }}
                 >
                   {/* user */}
                   <div className="col-span-3 flex items-center">

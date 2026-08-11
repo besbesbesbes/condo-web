@@ -73,6 +73,23 @@ function getCurrentMonthDefaults() {
   };
 }
 
+function isFullMonthRange(fromDate, toDate) {
+  if (!fromDate || !toDate) return false;
+  const start = new Date(fromDate);
+  const end = new Date(toDate);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
+    return false;
+  if (start.getFullYear() !== end.getFullYear()) return false;
+  if (start.getMonth() !== end.getMonth()) return false;
+  if (start.getDate() !== 1) return false;
+  const lastDay = new Date(
+    start.getFullYear(),
+    start.getMonth() + 1,
+    0,
+  ).getDate();
+  return end.getDate() === lastDay;
+}
+
 function parseQueryNumberList(values) {
   const raw = Array.isArray(values) ? values : [values];
   return raw
@@ -251,8 +268,19 @@ function Trans() {
       if (urlFromDate || urlToDate) {
         setFromDate(urlFromDate || currentMonthDefaults.from);
         setToDate(urlToDate || currentMonthDefaults.to);
-        setYearInput("");
-        setMonthInput("");
+
+        if (
+          urlFromDate &&
+          urlToDate &&
+          isFullMonthRange(urlFromDate, urlToDate)
+        ) {
+          const start = new Date(urlFromDate);
+          setYearInput(String(start.getFullYear()));
+          setMonthInput(String(start.getMonth() + 1));
+        } else {
+          setYearInput("");
+          setMonthInput("");
+        }
       } else {
         setFromDate(currentMonthDefaults.from);
         setToDate(currentMonthDefaults.to);
@@ -492,13 +520,22 @@ function Trans() {
     const defaults = getCurrentMonthDefaults();
     const nextFrom = value || defaults.from;
     const currentTo = toDate || defaults.to;
+    const nextTo = currentTo;
+
     if (!value && new Date(nextFrom) > new Date(currentTo)) {
       setFromDate(currentTo);
     } else {
       setFromDate(nextFrom);
     }
-    setYearInput("");
-    setMonthInput("");
+
+    if (isFullMonthRange(nextFrom, nextTo)) {
+      const start = new Date(nextFrom);
+      setYearInput(String(start.getFullYear()));
+      setMonthInput(String(start.getMonth() + 1));
+    } else {
+      setYearInput("");
+      setMonthInput("");
+    }
   };
 
   const handleToDateChange = (e) => {
@@ -506,13 +543,22 @@ function Trans() {
     const defaults = getCurrentMonthDefaults();
     const nextTo = value || defaults.to;
     const currentFrom = fromDate || defaults.from;
+    const nextFrom = currentFrom;
+
     if (!value && new Date(nextTo) < new Date(currentFrom)) {
       setToDate(currentFrom);
     } else {
       setToDate(nextTo);
     }
-    setYearInput("");
-    setMonthInput("");
+
+    if (isFullMonthRange(nextFrom, nextTo)) {
+      const start = new Date(nextFrom);
+      setYearInput(String(start.getFullYear()));
+      setMonthInput(String(start.getMonth() + 1));
+    } else {
+      setYearInput("");
+      setMonthInput("");
+    }
   };
 
   const handleSearchClear = () => {
