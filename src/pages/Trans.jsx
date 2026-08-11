@@ -400,11 +400,12 @@ function Trans() {
   };
 
   const togglePaidUser = (paidUserId) => {
-    setSelectedPaidUserIds((prev) =>
-      prev.includes(paidUserId)
-        ? prev.filter((id) => id !== paidUserId)
-        : [...prev, paidUserId],
-    );
+    setSelectedPaidUserIds((prev) => {
+      if (prev.includes(paidUserId)) {
+        return [];
+      }
+      return [paidUserId];
+    });
   };
 
   const updateTypeScrollState = useCallback(() => {

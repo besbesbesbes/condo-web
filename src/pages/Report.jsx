@@ -23,6 +23,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import AnimatedSection from "../components/AnimatedSection";
+import { useNavigate } from "react-router-dom";
 
 const COLORS = [
   "#f94144",
@@ -37,7 +38,7 @@ const COLORS = [
 function Report() {
   const { t } = useTranslation();
   const token = useUserStore((state) => state.token);
-
+  const navigate = useNavigate();
   const user = useUserStore((state) => state.user);
   const setCurMenu = useMainStore((state) => state.setCurMenu);
   const [users, setUsers] = useState([]);
@@ -241,6 +242,7 @@ function Report() {
         {/* header */}
         <Header />
         {/*Report date */}
+        <div onClick={() => navigate("/trans?search=buffet")}>test</div>
         <AnimatedSection
           className="w-10/12 flex justify-center items-center gap-2 mt-4"
           index={0}
