@@ -389,7 +389,7 @@ function Calendar() {
           })}
         </div>
       </AnimatedSection>
-      <Footer />
+      {/* <Footer /> */}
       {/* modal edit tag */}
       <dialog id="edit_tag_modal" className="modal">
         <ModalEditTag

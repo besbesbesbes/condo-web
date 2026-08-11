@@ -828,7 +828,7 @@ function TransDetail({ setSelectedTran, selectedTran, getTrans }) {
         }}
         t={t}
       />
-      <Footer />
+      {/* <Footer /> */}
       {/* modal confirm delete */}
       <dialog id="confirm-delete-modal" className="modal">
         <ModalConfirmDelete

@@ -188,7 +188,7 @@ function Memo() {
         {sort === "new" ? (
           <AnimatedSection index={2}>
             <button
-              className="flex-none h-[30px] w-[80px] flex justify-center items-center convex btn-primary text-text-reverse gap-1"
+              className="flex-none h-[30px] w-[80px] flex justify-center items-center convex bg-surface gap-1"
               onClick={() =>
                 setSort((prev) => (prev === "new" ? "old" : "new"))
               }
@@ -388,7 +388,7 @@ function Memo() {
       <dialog id="confirm-delete-memo-modal" className="modal">
         <ModalConfirmDeleteMemo refreshMemo={hdlGetMemo} memo={selectedMemo} />
       </dialog>
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 }

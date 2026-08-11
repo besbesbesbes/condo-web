@@ -16,6 +16,7 @@ import Calendar from "../pages/Calendar";
 import Memo from "../pages/Memo";
 import TestAnimation from "../pages/TestAnimation";
 import Workout from "../pages/Workout";
+import Footer from "../components/Footer";
 
 const GuestRoot = () => (
   <>
@@ -39,6 +40,7 @@ const UserRoot = () => (
   <>
     <VersionChecker />
     <Outlet />
+    <Footer />
   </>
 );
 

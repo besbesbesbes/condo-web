@@ -1150,7 +1150,7 @@ function New() {
         t={t}
       />
 
-      <Footer />
+      {/* <Footer /> */}
       {/* modal paid by */}
       <dialog id="paid_by_modal" className="modal">
         <ModalPaidBy

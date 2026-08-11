@@ -529,7 +529,7 @@ function Report() {
         )}
       </div>
       {/* footer */}
-      <Footer />
+      {/* <Footer /> */}
       {/* modal user select */}
       <dialog id="user_select_modal" className="modal">
         <ModalPaidBy

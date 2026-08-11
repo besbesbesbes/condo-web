@@ -161,7 +161,7 @@ function Workout() {
       )}
 
       {/* footer */}
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 }

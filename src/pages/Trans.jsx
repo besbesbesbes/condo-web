@@ -756,7 +756,7 @@ function Trans() {
                         key={el.paidUserId}
                         index={1}
                         delay={idx * 32}
-                        className={`flex-none convex px-2 py-1 cursor-pointer ${selected ? "bg-primary text-text-reverse" : "bg-surface"}`}
+                        className={`flex-none convex px-2 py-1 cursor-pointer ${selected ? (user?.userName === el.userName ? "bg-accent text-text-reverse" : "bg-friend text-text-reverse") : "bg-surface"}`}
                         onClick={() => togglePaidUser(el.paidUserId)}
                       >
                         {el.userName}
@@ -922,7 +922,7 @@ function Trans() {
               <ToTopIcon className="w-[36px] h-[36px] text-text-reverse" />
             </AnimatedSection>
           )}
-          <Footer />
+          {/* <Footer /> */}
         </>
       )}
     </div>
