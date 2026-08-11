@@ -2,7 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Footer from "../components/Footer";
 import useMainStore from "../stores/main-store";
 import ModalPaidBy from "../components/ModalPaidBy";
-import { getReportInfoApi } from "../apis/report-api";
+import {
+  getReportInfoApi,
+  getHistoricalReportInfoApi,
+} from "../apis/report-api";
 import useUserStore from "../stores/user-store";
 import { NumericFormat } from "react-number-format";
 import { useTranslation } from "react-i18next";
@@ -21,6 +24,12 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  LabelList,
 } from "recharts";
 import AnimatedSection from "../components/AnimatedSection";
 import { useNavigate } from "react-router-dom";
@@ -34,6 +43,38 @@ const COLORS = [
   "#43aa8b",
   "#577590",
 ];
+
+const HISTORICAL_MONTH_COUNT = 6;
+const HISTORICAL_MONTH_LABELS = {
+  en: [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ],
+  th: [
+    "ม.ค.",
+    "ก.พ.",
+    "มี.ค.",
+    "เม.ย.",
+    "พ.ค.",
+    "มิ.ย.",
+    "ก.ค.",
+    "ส.ค.",
+    "ก.ย.",
+    "ต.ค.",
+    "พ.ย.",
+    "ธ.ค.",
+  ],
+};
 
 function getMonthRange(year, month) {
   const y = Number(year);
@@ -58,8 +99,41 @@ function getMonthRange(year, month) {
 
 const REPORT_DATE_KEY = "condo.report.date";
 
+function getHistoricalMonths(year, month, count, getLabel) {
+  const endMonthIndex = year * 12 + month - 1;
+  const startMonthIndex = endMonthIndex - (count - 1);
+
+  return Array.from({ length: count }, (_, index) => {
+    const monthIndex = startMonthIndex + index;
+    const yearValue = Math.floor(monthIndex / 12);
+    const monthValue = (monthIndex % 12) + 1;
+
+    return {
+      year: yearValue,
+      month: monthValue,
+      monthKey: `${yearValue}-${String(monthValue).padStart(2, "0")}`,
+      monthLabel: getLabel(monthValue),
+    };
+  });
+}
+
+function getHistoricalLabel(months) {
+  if (!months?.length) return "";
+
+  const first = months[0];
+  const last = months[months.length - 1];
+
+  if (first.year === last.year) {
+    return `${first.monthLabel} - ${last.monthLabel} ${String(last.year).slice(-2)}`;
+  }
+
+  return `${first.monthLabel} ${String(first.year).slice(-2)} - ${last.monthLabel} ${String(
+    last.year,
+  ).slice(-2)}`;
+}
+
 function Report() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const token = useUserStore((state) => state.token);
   const navigate = useNavigate();
   const user = useUserStore((state) => state.user);
@@ -67,6 +141,12 @@ function Report() {
   const [users, setUsers] = useState([]);
   const today = new Date();
   const [report, setReport] = useState(null);
+  const [historicalReport, setHistoricalReport] = useState(null);
+  const [historicalLoading, setHistoricalLoading] = useState(false);
+  const [historicalInput, setHistoricalInput] = useState({
+    month: today.getMonth() + 1,
+    year: today.getFullYear(),
+  });
   const setIsLoad = useMainStore((state) => state.setIsLoad);
   const [activeFilters, setActiveFilters] = useState({
     user: false,
@@ -164,6 +244,26 @@ function Report() {
     }
   }, [token, input, setIsLoad]);
 
+  const getHistoricalReportInfo = useCallback(async () => {
+    setHistoricalLoading(true);
+    try {
+      const result = await getHistoricalReportInfoApi(token, {
+        month: historicalInput.month,
+        year: historicalInput.year,
+        range: HISTORICAL_MONTH_COUNT,
+      });
+      setHistoricalReport(result.data);
+    } catch (err) {
+      console.log(err?.response?.data?.msg || err.message);
+    } finally {
+      setHistoricalLoading(false);
+    }
+  }, [token, historicalInput.month, historicalInput.year]);
+
+  useEffect(() => {
+    getHistoricalReportInfo();
+  }, [getHistoricalReportInfo]);
+
   const summary = useMemo(() => {
     if (!report?.length || !users?.length) return null;
 
@@ -215,6 +315,52 @@ function Report() {
             : row.totalAmt,
     }));
   }, [sortedReport, activeFilters, buddyUser?.userId, user?.userId]);
+
+  const historicalMonths = useMemo(() => {
+    const localeKey = (i18n.language || "en").split("-")[0].toLowerCase();
+    const labelKey = localeKey === "th" ? "th" : "en";
+    const labels = HISTORICAL_MONTH_LABELS[labelKey];
+
+    return getHistoricalMonths(
+      historicalInput.year,
+      historicalInput.month,
+      HISTORICAL_MONTH_COUNT,
+      (monthValue) => labels[monthValue - 1] ?? labels[0],
+    );
+  }, [historicalInput.month, historicalInput.year, i18n.language]);
+
+  const historicalLabel = useMemo(
+    () => getHistoricalLabel(historicalMonths),
+    [historicalMonths],
+  );
+
+  const historicalChartData = useMemo(() => {
+    if (!historicalReport?.data) {
+      return historicalMonths.map((month) => ({
+        ...month,
+        totalAmt: 0,
+      }));
+    }
+
+    const labelsByMonthKey = Object.fromEntries(
+      historicalMonths.map((month) => [month.monthKey, month.monthLabel]),
+    );
+
+    return historicalReport.data.map((item) => ({
+      ...item,
+      monthLabel: labelsByMonthKey[item.monthKey] ?? item.monthLabel,
+    }));
+  }, [historicalReport, historicalMonths]);
+
+  const historicalExpenseTypes = useMemo(
+    () => historicalReport?.expenseTypes ?? [],
+    [historicalReport],
+  );
+
+  const historicalMaxTotalAmt = useMemo(
+    () => Math.max(0, ...historicalChartData.map((item) => item.totalAmt)),
+    [historicalChartData],
+  );
 
   const sortedUsers = useMemo(() => {
     if (!users?.length || !user?.userId) return users;
@@ -296,6 +442,44 @@ function Report() {
       return {
         ...prev,
         month: month + 1,
+      };
+    });
+  };
+
+  const hdlPrevHistorical = () => {
+    setHistoricalInput((prev) => {
+      const month = Number(prev.month);
+      const year = Number(prev.year);
+
+      if (month <= 1) {
+        return {
+          month: 12,
+          year: year - 1,
+        };
+      }
+
+      return {
+        month: month - 1,
+        year,
+      };
+    });
+  };
+
+  const hdlNextHistorical = () => {
+    setHistoricalInput((prev) => {
+      const month = Number(prev.month);
+      const year = Number(prev.year);
+
+      if (month >= 12) {
+        return {
+          month: 1,
+          year: year + 1,
+        };
+      }
+
+      return {
+        month: month + 1,
+        year,
       };
     });
   };
@@ -629,6 +813,101 @@ function Report() {
             })}
           </AnimatedSection>
         )}
+        {/* hitsorical summary filter area */}
+        <AnimatedSection
+          className="w-10/12 flex justify-center items-center gap-2 mt-4"
+          index={0}
+        >
+          <button
+            onClick={hdlPrevHistorical}
+            className="w-[35px] h-[35px] flex justify-center items-center bg-surface convex rounded-full"
+          >
+            <PrevIcon className="w-5 h-5" />
+          </button>
+          <div className="w-[180px] text-center font-semibold">
+            {historicalLabel}
+          </div>
+          <button
+            onClick={hdlNextHistorical}
+            className="w-[35px] h-[35px] flex justify-center items-center bg-surface convex rounded-full"
+          >
+            <NextIcon className="w-5 h-5" />
+          </button>
+        </AnimatedSection>
+        {/* historical summary chart area */}
+        <AnimatedSection className="w-10/12 h-[360px] mt-4" index={0}>
+          <div className="w-full h-full concave bg-surface">
+            <div className="flex items-center justify-between mb-3">
+              {/* <div className="text-base font-semibold">Historical Summary</div> */}
+              {historicalLoading && (
+                <div className="text-xs text-text/60">Loading...</div>
+              )}
+            </div>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={historicalChartData}
+                margin={{ top: 20, right: 12, left: 0, bottom: 30 }}
+                barCategoryGap="24%"
+                barGap={4}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis
+                  dataKey="monthLabel"
+                  axisLine={false}
+                  tickLine={false}
+                  dy={6}
+                />
+                <YAxis
+                  domain={[
+                    0,
+                    Math.max(100, Math.ceil(historicalMaxTotalAmt / 100) * 100),
+                  ]}
+                  tick={false}
+                  axisLine={false}
+                  tickLine={false}
+                  width={24}
+                />
+                <Tooltip
+                  formatter={(value) =>
+                    new Intl.NumberFormat(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }).format(value)
+                  }
+                />
+                {historicalExpenseTypes.map((type, index) => (
+                  <Bar
+                    key={type.expenseTypeId}
+                    name={type.expenseTypeName}
+                    dataKey={`type_${type.expenseTypeId}`}
+                    stackId="a"
+                    fill={COLORS[index % COLORS.length]}
+                    animationBegin={100}
+                    animationDuration={700}
+                  />
+                ))}
+                <Bar
+                  dataKey="totalAmt"
+                  name=""
+                  fill="transparent"
+                  legendType="none"
+                  isAnimationActive={false}
+                >
+                  <LabelList
+                    dataKey="totalAmt"
+                    position="top"
+                    formatter={(value) =>
+                      new Intl.NumberFormat(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      }).format(value)
+                    }
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </AnimatedSection>
       </div>
       {/* footer */}
       {/* <Footer /> */}

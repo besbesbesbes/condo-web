@@ -8,3 +8,10 @@ export const getReportInfoApi = async (token, body) =>
       Authorization: `Bearer ${token}`,
     },
   });
+
+export const getHistoricalReportInfoApi = async (token, body) =>
+  await axios.post(`${baseUrl}/report/historical`, body, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
