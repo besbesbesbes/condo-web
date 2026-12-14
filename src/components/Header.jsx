@@ -6,6 +6,7 @@ import {
   AppIcon,
   BuddyIcon,
   CalendarIcon,
+  CarIcon,
   MemoIcon,
   NewIcon,
   ReportIcon,
@@ -22,6 +23,7 @@ const menuIcons = {
   calendar: CalendarIcon,
   memo: MemoIcon,
   workout: WorkoutIcon,
+  car: CarIcon,
 };
 
 function Header() {

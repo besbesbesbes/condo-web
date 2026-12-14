@@ -116,5 +116,16 @@
   "run": "Run",
   "workout": "Workout",
   "to": "To",
-  "count": "Count"
+  "count": "Count",
+  "car": "Car",
+  "editCar": "Edit Car",
+  "addCar": "Add Car",
+  "selectCar": "Select Car",
+  "carName": "Name",
+  "carBrand": "Brand",
+  "carPlate": "Plate No.",
+  "main": "Main",
+  "mainCar": "Main car",
+  "carNameIsRequire": "Car name is require!",
+  "history": "History"
 }

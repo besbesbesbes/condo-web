@@ -814,7 +814,7 @@ function Report() {
           </AnimatedSection>
         )}
         {/* hitsorical summary filter area */}
-        <AnimatedSection
+        {/* <AnimatedSection
           className="w-10/12 flex justify-center items-center gap-2 mt-4"
           index={0}
         >
@@ -833,12 +833,12 @@ function Report() {
           >
             <NextIcon className="w-5 h-5" />
           </button>
-        </AnimatedSection>
+        </AnimatedSection> */}
         {/* historical summary chart area */}
+        {/*
         <AnimatedSection className="w-10/12 h-[360px] mt-4" index={0}>
           <div className="w-full h-full concave bg-surface">
             <div className="flex items-center justify-between mb-3">
-              {/* <div className="text-base font-semibold">Historical Summary</div> */}
               {historicalLoading && (
                 <div className="text-xs text-text/60">Loading...</div>
               )}
@@ -907,7 +907,7 @@ function Report() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </AnimatedSection>
+        </AnimatedSection> */}
       </div>
       {/* footer */}
       {/* <Footer /> */}

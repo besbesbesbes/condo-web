@@ -49,7 +49,6 @@ function Footer() {
     console.log("Footer");
   }, []);
   return (
-    // <div className="fixed bottom-2 left-1/2 -translate-x-1/2 w-11/12 max-w-md h-[60px] grid grid-cols-5  text-text text-xs font-bold rounded-2xl bg-surface convex">
     <AnimatedSection
       className="fixed bottom-0 w-full h-[70px] grid grid-cols-5 text-gray-600 text-xs font-bold bg-surface px-6"
       index={1}
@@ -69,7 +68,7 @@ function Footer() {
         idx={4}
       />
       <MenuBox txt="memo" label={t("memo")} icon={icons.MemoIcon} idx={5} />
-      {/* <MenuBox txt="workout" label={t("workout")} icon={icons.WorkoutIcon} /> */}
+      {/* <MenuBox txt="car" label={t("car")} icon={icons.CarIcon} idx={6} /> */}
     </AnimatedSection>
   );
 }
